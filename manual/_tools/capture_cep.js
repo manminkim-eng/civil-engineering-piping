@@ -18,6 +18,8 @@ window.__uwA=()=>{resetUW();document.getElementById('uw-ref').value='대전';uwR
 window.__uwB=()=>{__uwA();document.getElementById('uw-basis').value='drain';calcUW();};
 window.__swA=()=>{resetSW();calcSW();};
 window.__swB=()=>{__swA();document.getElementById('sw-slope').value='200';calcSW();};
+window.__uwSeg=()=>{__uwA();uwSetMode('multi');uwSegs=[{id:1,len:100,name:'우수-1구간',upArea:0.5},{id:2,len:100,name:'우수-2구간',upArea:0.02}];uwRenderSegs();calcUW();};
+window.__uwSeg0=()=>{uwSetMode('single');uwSegs=[{id:1,len:100,name:'우수-1구간',upArea:0.5}];document.getElementById('uw-seg-badge').textContent='구간 1개';uwRenderSegs();__uwA();};
 window.__sv=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};
 window.__guide=t=>{if(!_guideOpen)toggleGuide();switchGuideTab(t);};`;
 const UWA="__tab(0);__uwA();__swA();__tab(0)";
@@ -55,6 +57,8 @@ const SHOTS=[
  {id:'s34_sw_custom',pre:"__tab(1);__sv('sw-wpd-custom','300');document.getElementById('sw-peakf').value='custom';swUpdatePeakf();document.getElementById('sw-peakf-custom').value='2.0';calcSW()",clip:'card:1. 계획 오수량',m:[['fg:1인1일최대','직접입력 칸에 쓰면 선택칸 「직접입력」 자동 전환'],['fg:시간변동계수','직접 2.0 — 표준 1.3 ~ 1.8 밖']]},
  {id:'s35_sw_custom_res',clip:'#sw-result-panel .result-hero',to:'#sw-result-panel .nb.amber',post:"__swA()",m:[['#sw-result-panel .nb.amber','⚠ 입력 확인 — KDS 61 10 00 1.7.2(6) 표준 밖']]},
  {id:'s36_uw_material',pre:"__tab(0);document.getElementById('uw-material').value='PVC';cepMatN('uw');calcUW()",clip:'card:2. 유역 및 지표',post:"__uwA()",m:[['fg:관 재질','경질염화비닐관 선택'],['fg:Manning n','n = 0.011 자동 선택']]},
+ {id:'s37_uw_multi',pre:"__tab(0);__uwSeg()",clip:'#uw-result-panel .result-hero',to:'#uw-result-panel .nb.amber',m:[['#uw-result-panel .rh-note','요약 판정 — 부적합 구간 수 · 구간명'],['#uw-result-panel .nb.amber','부적합 구간과 조치 안내']]},
+ {id:'s38_a4_multi',pre:"__tab(2);document.querySelectorAll('#a4-content .a4-tbl')[1].style.marginTop='16px';window.scrollTo(0,0)",wait:700,clip:'nth:#a4-content .a4-tbl|1',to:'#a4-content .a4-seg',post:"__tab(0);__uwSeg0()",m:[['nth:#a4-content .a4-tbl|1','구간별 판정 — 적합 / 부적합'],['#a4-content .a4-seg','요약 상자 — 전체 유량과 모든 구간을 본 판정']]},
  {id:"s23_proj_menu",pre:"__tab(0);localStorage.setItem('MANMIN_PROJECT_V1',JSON.stringify({\"사업명\": \"○○ 지식산업센터 신축공사\", \"작성자\": \"김만민 건축사\", \"updated\": \"2026-11-09 10:00\", \"from\": \"제연설비\"}));window.scrollTo(0,0);document.querySelector('.mm-proj-btn').click()",wait:700,clip:'viewport',post:"document.querySelectorAll('.mm-proj-menu').forEach(e=>e.remove())",m:[[".mm-proj-btn", "「🏢 건물개요」 단추(오른쪽 아래)"], [".mm-proj-menu button[data-a=\"save\"]", "저장 — 지금 값 담기"], [".mm-proj-menu button[data-a=\"load\"]", "불러오기"], [".mm-proj-menu button[data-a=\"exp\"]", "파일로 내보내기(.json)"], [".mm-proj-menu button[data-a=\"imp\"]", "파일 가져오기"]]},
  {id:"s24_proj_load",pre:"(()=>{window.__mmK=MMProject.keys;window.__mmB=__mmK.map(k=>MMProject.fields(k).map(e=>e.value));const __sv=(e,v)=>{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');d.set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};const e=MMProject.fields('사업명')[0];if(e)__sv(e,'');localStorage.setItem('MANMIN_PROJECT_V1',JSON.stringify({\"사업명\": \"○○ 지식산업센터 신축공사\", \"작성자\": \"김만민 건축사\", \"updated\": \"2026-11-09 10:00\", \"from\": \"제연설비\"}));MMProject.load();})()",wait:900,fixed:true,clip:'.mm-proj-dlg',post:"(()=>{document.querySelectorAll('.mm-proj-back').forEach(e=>e.remove());const __sv=(e,v)=>{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');d.set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};__mmK.forEach((k,i)=>MMProject.fields(k).forEach((e,j)=>{if(e.value!==__mmB[i][j])__sv(e,__mmB[i][j]);}));localStorage.removeItem('MANMIN_PROJECT_V1');})()",m:[[".mm-proj-dlg input[type=checkbox]", "체크한 항목만 채움(빈 칸은 체크된 채로)"], [".mm-proj-dlg .mm-proj-warn", "이미 입력된 칸 — 직접 체크해야 덮어씀"], [".mm-proj-dlg .mm-proj-ok", "채우기"]]},
 ];
@@ -94,6 +98,8 @@ const SHOTS=[
   /* v6.1.4 사례 — 통수능 부족 · 참고 표 범위 밖 t */
   document.getElementById('uw-safety').value='0';document.getElementById('uw-area').value='10';calcUW();o.uwCap={dn:UW.result.dn,capOk:UW.result.capOk,V:UW.result.V,judge:vJudge(UW.result)};
   __uwA();document.getElementById('uw-tc').value='150';uwRefApply();calcUW();o.uwT={I:UW.result.I,tUsed:UW.result.tUsed,dn:UW.result.dn,warn:UW.result.warn};
+  /* v6.1.11 사례 — 다중 구간 요약 판정 */
+  __uwSeg();o.uwSeg={dn:UW.result.dn,ok:UW.result.capOk&&UW.result.vOk,segs:UW.result.segs.map(g=>({name:g.name,A:g.A,dn:g.dn,V:g.V,ok:g.capOk&&g.vOk})),verdict:cepVerdict(UW.result,'uw'),a4:cepVerdict(UW.result,'uw',true)};__uwSeg0();
   __uwA();__swA();return o;});
  fs.writeFileSync(path.join(out,'_example.json'),JSON.stringify(EX,null,1));
  const mctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',isMobile:true,hasTouch:true,locale:'ko-KR'});await setup(mctx);
