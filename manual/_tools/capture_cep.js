@@ -3,14 +3,14 @@
 const {chromium}=require(process.env.MM_PW||'playwright');const fs=require('fs');const path=require('path');const {setup,server}=require('./serve');
 const repo=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);fs.mkdirSync(out,{recursive:true});
 const VW=+(process.env.MM_VW||1440),VH=+(process.env.MM_VH||900),DSF=+(process.env.MM_DSF||1.25),PORT=+(process.env.MM_PORT||8977);
-const HIDE='#pwa-install-banner,#sw-update-bar,.toast,#fab-group,.bottom-bar{display:none!important} *{animation:none!important;transition:none!important} .main-wrap{padding-bottom:20px!important}';
+const HIDE='#pwa-install-banner,#sw-update-bar,.toast,#fab-group,.bottom-bar{display:none!important} *{animation:none!important;transition:none!important} .main-wrap{padding-bottom:20px!important} .mm-hdr{position:static!important}';
 const HELP=`window.__vis=e=>e&&e.getClientRects().length>0;
 window.__find=sel=>{
  if(sel.startsWith('card:')){const t=sel.slice(5);return [...document.querySelectorAll('.card')].find(c=>__vis(c)&&c.querySelector('.card-tit')&&c.querySelector('.card-tit').textContent.includes(t))||null;}
  if(sel.startsWith('fg:')){const t=sel.slice(3);return [...document.querySelectorAll('.fgrp')].find(g=>__vis(g)&&g.querySelector('.flbl')&&g.querySelector('.flbl').textContent.includes(t))||null;}
  if(sel.startsWith('crow:')){const t=sel.slice(5);return [...document.querySelectorAll('.crow')].find(g=>__vis(g)&&g.textContent.includes(t))||null;}
  if(sel==='a4bad'){return [...document.querySelectorAll('#a4-content p')].find(e=>e.textContent.includes('입력 오류'))||null;}
- if(sel==='a4warn'){return [...document.querySelectorAll('#a4-content .a4-no-break')].find(e=>e.textContent.startsWith('⚠ 입력 확인'))||null;}
+ if(sel==='a4warn'){return [...document.querySelectorAll('#a4-content .a4-no-break')].find(e=>/^(⚠ )?입력 확인/.test(e.textContent))||null;}
  if(sel.startsWith('nth:')){const [q,i]=sel.slice(4).split('|');return [...document.querySelectorAll(q)].filter(__vis)[+i]||null;}
  for(const s of sel.split(',')){const e=[...document.querySelectorAll(s)].find(__vis);if(e)return e;}return null;};
 window.__tab=i=>showTab(['tab-uw','tab-sw','tab-report'][i],document.querySelectorAll('.tb:not(.tb-manual)')[i]);
@@ -49,7 +49,7 @@ const SHOTS=[
  {id:'s28_a4_invalid',pre:"__tab(2);window.scrollTo(0,0)",wait:700,clip:'nth:#a4-content .a4-sub|0',to:'a4bad',post:"__tab(0);__uwA()",m:[['a4bad','입력 오류 — 계산 안 함']]},
  {id:'s29_uw_trange',pre:"__tab(0);document.getElementById('uw-tc').value='150';uwRefApply();calcUW()",clip:'card:1. 지역 및 강우',m:[['fg:도달시간','도달시간 t = 150분 (표 범위 5 ~ 120분 밖)'],['#uw-ref-note','표 120분 값 사용 · 직접 입력 권고']]},
  {id:'s30_uw_trange_res',clip:'#uw-result-panel .result-hero',to:'#uw-result-panel .nb.amber',m:[['#uw-result-panel .nb.amber','⚠ 입력 확인 — 표 120분 값 사용']]},
- {id:'s31_a4_warn',pre:"__tab(2);window.scrollTo(0,0)",wait:700,clip:'nth:#a4-content .a4-sub|2',to:'a4warn',post:"__tab(0);__uwA()",m:[['a4warn','A4 「⚠ 입력 확인」 줄']]},
+ {id:'s31_a4_warn',pre:"__tab(2);window.scrollTo(0,0)",wait:700,clip:'nth:#a4-content .a4-sub|2',to:'a4warn',post:"__tab(0);__uwA()",m:[['a4warn','A4 「입력 확인」 줄']]},
  {id:'s32_uw_cap',pre:"__tab(0);document.getElementById('uw-safety').value='0';document.getElementById('uw-area').value='10';calcUW()",clip:'#uw-result-panel .result-hero',to:'#uw-result-panel .nb.amber',m:[['#uw-result-panel .rh-note','설계유량 > DN1200 만류 — ✗ 검토 필요'],['#uw-result-panel .nb.amber','최대 관경으로도 통수능 부족']]},
  {id:'s33_uw_cap_steps',clip:'card:계산 과정 (합리식)',post:"__uwA()",m:[['crow:⑤','만류 통수능 < 설계유량'],['crow:⑥','✗ 통수능 부족(DN1200 만류 < 설계유량)']]},
  {id:'s34_sw_custom',pre:"__tab(1);__sv('sw-wpd-custom','300');document.getElementById('sw-peakf').value='custom';swUpdatePeakf();document.getElementById('sw-peakf-custom').value='2.0';calcSW()",clip:'card:1. 계획 오수량',m:[['fg:1인1일최대','직접입력 칸에 쓰면 선택칸 「직접입력」 자동 전환'],['fg:시간변동계수','직접 2.0 — 표준 1.3 ~ 1.8 밖']]},
