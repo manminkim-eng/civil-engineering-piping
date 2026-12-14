@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from manual_engine import fig, T, render, B, MARKS
 
 VER, REL, DATE = 'Ver-6.1', 'v6.1.11', '2026-12-13'
+TOOL = 'v6.1.13'   # 대상 프로그램 판(2026-12-14) — 위 값은 본문 · 변경 내역의 화면 대응 판
 PDF = '단지내우수오수배관산정시스템_사용자매뉴얼_Ver-6.1.pdf'
 APP_URL = 'https://manminkim-eng.github.io/civil-engineering-piping/'
 APP = '단지내 우수·오수 배관 산정 시스템'
@@ -59,7 +60,7 @@ S_ = []
 S_.append(f"""{EXTRA_CSS}<section class="ch" id="ch0"><h2><span class="n">00</span>이 매뉴얼에 대하여</h2>
 <p class="lead">{APP}는 단지 안 우수관 · 오수관의 설계유량을 합리식과 계획오수량으로 구하고, Manning 식 만류 통수능으로 관경을 고른 뒤 최소관경 · 유속을 국가건설기준 조항대로 판정해 A4 결과보고서로 정리하는 웹도구입니다.</p>
 {K(T([
- ['대상 프로그램', f'{APP} <b>MANMIN {VER}</b>({REL})'],
+ ['대상 프로그램', f'{APP} <b>MANMIN {VER}</b>({TOOL})'],
  ['접속 주소', f'<a href="{APP_URL}" target="_blank" rel="noopener">manminkim-eng.github.io/civil-engineering-piping</a>'],
  ['매뉴얼 판', f'<b>{VER}</b> (화면 표기와 같은 판 번호) · {DATE} · 계산서(A4) 그림 2026-12-14 갱신(v6.1.12) · 작성 김만민 건축사(㈜대성건축사사무소)'],
  ['내려받기', f'<a href="{PDF}" download>PDF(A4)</a> · <a href="../index.html">산정 시스템 열기</a>'],
